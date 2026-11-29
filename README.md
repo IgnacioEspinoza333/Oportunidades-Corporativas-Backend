@@ -1,53 +1,87 @@
-# Oportunidades-Corporativas-Backend
+# Oportunidades Corporativas
 
+Aplicación móvil Android con un backend propio, hecha para la asignatura Desarrollo de Aplicaciones Móviles (DSY1105).
+Sirve para gestionar oportunidades comerciales que nacen de eventos corporativos, con dos perfiles: **Ejecutivo** y **Supervisor**.
 
-# 1. Backend y base de datos
+## Estructura del repositorio
 
-Servidor Spring Boot ejecutándose y conectado a una base de datos operativa.
+| Carpeta | Contenido |
+|---|---|
+| `AppProyecto/` | App Android (Kotlin + Jetpack Compose, arquitectura MVVM) |
+| `backend-oportunidades/` | Microservicio REST con Spring Boot y Kotlin |
+| `postman/` | Colección de Postman usada para probar los endpoints |
 
+## Tecnologías
 
-Microservicios requeridos implementados, con endpoints REST funcionales.
+- **App:** Kotlin, Jetpack Compose, Navigation Compose, Retrofit + Gson, Room (solo para las fotos de evidencia), JUnit 4, MockK, Kover.
+- **Backend:** Spring Boot 4.2.0, Kotlin, Java 21, Spring Data JPA, Validation, base de datos H2.
+- **API externa:** feriados de Chile (Nager.Date), consumida desde la app.
 
+## Cómo ejecutar
 
-Operaciones CRUD integradas según las funcionalidades del proyecto.
+Primero el backend y después la app.
 
+### 1. Backend
 
-Datos almacenados persistentemente; no depender exclusivamente de listas en memoria.
+1. Abrir la carpeta `backend-oportunidades` en IntelliJ (requiere Java 21).
+2. Ejecutar `BackendOportunidadesApplication.kt`, o desde la terminal: `./gradlew bootRun`.
+3. Debe aparecer `Started BackendOportunidadesApplication` en la consola. El servidor queda en `http://localhost:8080`.
 
+Al iniciar con la base vacía se cargan datos de ejemplo.
 
-Entidades y relaciones coherentes con las reglas de negocio.
+### 2. Base de datos (H2)
 
+Con el backend encendido, abrir `http://localhost:8080/h2-console` e ingresar:
 
-Validación de datos y manejo adecuado de errores en el backend.
+- JDBC URL: `jdbc:h2:file:./data/oportunidades`
+- Usuario: `sa`
+- Contraseña: vacía
 
+Los datos se guardan en el archivo `backend-oportunidades/data/`, por lo que no se pierden al apagar el servidor.
 
-Comprobación de operaciones desde la aplicación móvil.
+### 3. App Android
 
+1. Abrir la carpeta `AppProyecto` en Android Studio y esperar el Gradle Sync.
+2. Iniciar un emulador y ejecutar el módulo `app`.
 
-# 2. Aplicación Android
+La dirección del backend está en `ApiConfig.kt`:
 
-Proyecto Kotlin y Jetpack Compose que compila y se ejecuta correctamente.
+- Emulador: `http://10.0.2.2:8080/` (ya configurada).
+- Teléfono físico: reemplazar por la IP del computador en la red WiFi, por ejemplo `http://192.168.1.50:8080/`.
 
+### Usuarios de ejemplo
 
-Corrección de observaciones de evaluaciones anteriores de UI/UX, arquitectura y lógica.
+| Perfil | Correo | Contraseña |
+|---|---|---|
+| Ejecutivo | `ana.ejecutiva@ejemplo.cl` | `Ana12345` |
+| Supervisor | `sofia.supervisora@ejemplo.cl` | `Sofia1234` |
 
+## Backend: endpoints principales
 
-Pantallas, navegación y formularios funcionales y coherentes con el caso.
+Todas las rutas, salvo el login, reciben el encabezado `X-Usuario-Id` con el id del usuario que inició sesión.
 
+| Recurso | Ruta base |
+|---|---|
+| Acceso | `/api/auth/login`, `/api/auth/me` |
+| Organizaciones | `/api/organizaciones` |
+| Contactos | `/api/organizaciones/{id}/contactos`, `/api/contactos/{id}` |
+| Eventos | `/api/eventos` |
+| Oportunidades | `/api/oportunidades` (incluye `PATCH /{id}/estado` y `PATCH /{id}/responsable`) |
+| Seguimientos | `/api/oportunidades/{id}/seguimientos`, `/api/seguimientos/pendientes` |
 
-Formularios con validaciones y retroalimentación visual.
+Los permisos por perfil y las validaciones se aplican en el backend. Los errores se devuelven con un mensaje y su código HTTP (400, 401, 403, 404, 409).
 
+## Pruebas unitarias
 
-Arquitectura MVVM con responsabilidades identificables (Screen, ViewModel, UiState, Repository, Model).
+Se ejecutan sin emulador ni backend (usan MockK).
 
+- Ejecutar todas: `./gradlew testDebugUnitTest` dentro de `AppProyecto`.
+- Reporte de resultados: `AppProyecto/app/build/reports/tests/testDebugUnitTest/index.html`
+- Cobertura con Kover: `./gradlew koverHtmlReport` y abrir `AppProyecto/app/build/reports/kover/html/index.html`
 
-Integración mediante Retrofit con los microservicios propios.
+La cobertura se mide sobre `util`, `data.repository` y los ViewModels.
 
+## Pruebas del backend con Postman
 
-Operaciones de consulta, creación, modificación y eliminación según las reglas del negocio.
-
-
-Estados visuales de carga, éxito y error cuando corresponda.
-
-
-Conservación de las funcionalidades de EA2, incluyendo recursos nativos y persistencia local donde corresponda.
+En la carpeta `postman/` hay una colección con pruebas organizadas por usuario (ejecutivo y supervisor).
+Se usó para comprobar los endpoints, los permisos y las validaciones antes de conectar la app.
