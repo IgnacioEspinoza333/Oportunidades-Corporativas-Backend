@@ -14,30 +14,32 @@ Sirve para gestionar oportunidades comerciales que nacen de eventos corporativos
 ## Tecnologías
 
 - **App:** Kotlin, Jetpack Compose, Navigation Compose, Retrofit + Gson, Room (solo para las fotos de evidencia), JUnit 4, MockK, Kover.
-- **Backend:** Spring Boot 4.2.0, Kotlin, Java 21, Spring Data JPA, Validation, base de datos H2.
+- **Backend:** Spring Boot 4.2.0, Kotlin, Java 21, Spring Data JPA, Validation, base de datos MySQL (XAMPP).
 - **API externa:** feriados de Chile (Nager.Date), consumida desde la app.
 
 ## Cómo ejecutar
 
-Primero el backend y después la app.
+Primero la base de datos, luego el backend y por último la app.
 
-### 1. Backend
+### 1. Base de datos (MySQL con XAMPP)
 
-1. Abrir la carpeta `backend-oportunidades` en IntelliJ (requiere Java 21).
+1. Abrir el panel de XAMPP e iniciar **MySQL** (y **Apache**, si se quiere usar phpMyAdmin).
+2. Abrir `http://localhost/phpmyadmin` y crear una base de datos vacía llamada `oportunidades`, con cotejamiento `utf8mb4_general_ci`.
+3. La conexión está en `backend-oportunidades/src/main/resources/application.properties`:
+   - URL: `jdbc:mysql://localhost:3306/oportunidades`
+   - Usuario: `root`
+   - Contraseña: vacía (si el `root` de XAMPP tiene contraseña, escribirla en `spring.datasource.password`).
+
+Las tablas se crean solas al iniciar el backend, con sus claves foráneas, y los datos de ejemplo se cargan solo si la base está vacía.
+Para revisar los datos, usar la base `oportunidades` en phpMyAdmin.
+
+### 2. Backend
+
+1. Con MySQL ya iniciado, abrir la carpeta `backend-oportunidades` en IntelliJ (requiere Java 21).
 2. Ejecutar `BackendOportunidadesApplication.kt`, o desde la terminal: `./gradlew bootRun`.
 3. Debe aparecer `Started BackendOportunidadesApplication` en la consola. El servidor queda en `http://localhost:8080`.
 
-Al iniciar con la base vacía se cargan datos de ejemplo.
-
-### 2. Base de datos (H2)
-
-Con el backend encendido, abrir `http://localhost:8080/h2-console` e ingresar:
-
-- JDBC URL: `jdbc:h2:file:./data/oportunidades`
-- Usuario: `sa`
-- Contraseña: vacía
-
-Los datos se guardan en el archivo `backend-oportunidades/data/`, por lo que no se pierden al apagar el servidor.
+Si aparece un error de puerto en uso, hay otra copia del backend abierta: detenerla antes de volver a ejecutar.
 
 ### 3. App Android
 
@@ -80,6 +82,8 @@ Se ejecutan sin emulador ni backend (usan MockK).
 - Cobertura con Kover: `./gradlew koverHtmlReport` y abrir `AppProyecto/app/build/reports/kover/html/index.html`
 
 La cobertura se mide sobre `util`, `data.repository` y los ViewModels.
+
+La prueba del backend (`./gradlew test` dentro de `backend-oportunidades`) necesita MySQL iniciado, porque usa la misma base.
 
 ## Pruebas del backend con Postman
 
