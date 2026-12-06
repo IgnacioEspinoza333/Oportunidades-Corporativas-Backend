@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -29,12 +30,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.appproyecto.data.model.TipoOrganizacion
 import com.example.appproyecto.data.model.aEnum
-import androidx.compose.material3.Button
+import com.example.appproyecto.ui.componentes.MensajeError
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 
@@ -79,33 +81,32 @@ fun DirectorioScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) { CircularProgressIndicator() }
 
-            estado.error != null -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(32.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(estado.error ?: "", style = MaterialTheme.typography.bodyLarge)
-                Button(onClick = viewModel::reintentar, modifier = Modifier.padding(top = 12.dp)) {
-                    Text("Reintentar")
-                }
-            }
+            // Error de conexión: el mismo mensaje con "Reintentar" que usan las demás pantallas
+            estado.error != null -> MensajeError(
+                mensaje = estado.error ?: "",
+                onReintentar = viewModel::reintentar,
+                modifier = Modifier.fillMaxSize()
+            )
 
             estado.organizaciones.isEmpty() -> Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(32.dp),
-                verticalArrangement = Arrangement.Center,
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(Icons.Filled.Business, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
+                Icon(
+                    Icons.Filled.Business,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.size(48.dp)
+                )
                 Text(
                     text = if (estado.busqueda.isBlank()) "Aún no hay organizaciones. Toca + para registrar una."
                     else "Ninguna organización coincide con la búsqueda.",
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp)
+                    textAlign = TextAlign.Center
                 )
             }
 
@@ -130,7 +131,7 @@ private fun TarjetaOrganizacionItem(item: OrganizacionItem, onClick: () -> Unit)
             .animateContentSize()
             .clickable(onClick = onClick)
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(o.nombre, style = MaterialTheme.typography.titleMedium)
             Text(
                 "${o.tipo.aEnum(TipoOrganizacion.OTRA).etiqueta} · ${o.rubro}",

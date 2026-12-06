@@ -2,6 +2,7 @@ package com.example.appproyecto.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -31,7 +32,12 @@ private val EsquemaClaro = lightColorScheme(
     surfaceVariant = NeutroVar90,
     onSurfaceVariant = NeutroVar30,
     outline = NeutroVar50,
-    outlineVariant = NeutroVar80
+    outlineVariant = NeutroVar80,
+    surfaceContainerLowest = SuperficieClara0,
+    surfaceContainerLow = SuperficieClara1,
+    surfaceContainer = SuperficieClara2,
+    surfaceContainerHigh = SuperficieClara3,
+    surfaceContainerHighest = SuperficieClara4
 )
 
 private val EsquemaOscuro = darkColorScheme(
@@ -58,12 +64,20 @@ private val EsquemaOscuro = darkColorScheme(
     surfaceVariant = NeutroVar30,
     onSurfaceVariant = NeutroVar80,
     outline = NeutroVar60,
-    outlineVariant = NeutroVar30
+    outlineVariant = NeutroVar30,
+    surfaceContainerLowest = SuperficieOscura0,
+    surfaceContainerLow = SuperficieOscura1,
+    surfaceContainer = SuperficieOscura2,
+    surfaceContainerHigh = SuperficieOscura3,
+    surfaceContainerHighest = SuperficieOscura4
 )
 
 /**
  * Tema de la app. No usa "color dinámico" del sistema a propósito: así los colores de marca y los
  * semánticos (estados, éxito, advertencia) se ven igual en todos los teléfonos.
+ *
+ * Además fija el texto base en 14sp (bodyMedium): todo Text sin estilo propio se ve del mismo
+ * tamaño. Los botones, barras, chips y etiquetas siguen usando su propio estilo.
  */
 @Composable
 fun AppProyectoTheme(
@@ -76,7 +90,9 @@ fun AppProyectoTheme(
         MaterialTheme(
             colorScheme = if (darkTheme) EsquemaOscuro else EsquemaClaro,
             typography = Typography,
-            content = content
-        )
+            shapes = Formas
+        ) {
+            ProvideTextStyle(value = MaterialTheme.typography.bodyMedium, content = content)
+        }
     }
 }

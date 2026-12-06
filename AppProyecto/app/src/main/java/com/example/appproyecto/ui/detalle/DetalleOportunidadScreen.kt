@@ -65,8 +65,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -148,13 +150,15 @@ fun DetalleOportunidadScreen(
             ) {
                 Text(
                     "No tienes acceso a esta oportunidad o ya no existe.",
-                    color = MaterialTheme.colorScheme.error
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center
                 )
             }
 
             else -> LazyColumn(
                 modifier = Modifier.padding(padding).fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item { Encabezado(detalle) }
@@ -171,37 +175,53 @@ fun DetalleOportunidadScreen(
                                         Calendario.intentSeguimiento(
                                             titulo = "Seguimiento: ${accion.ifBlank { detalle.nombre }}",
                                             descripcion = "Oportunidad: ${detalle.nombre}\n" +
-                                                "Organización: ${detalle.organizacionNombre}\n" +
-                                                "Responsable: ${detalle.responsableNombre}",
+                                                    "Organización: ${detalle.organizacionNombre}\n" +
+                                                    "Responsable: ${detalle.responsableNombre}",
                                             fechaLocal = fecha
                                         )
                                     )
                                 }) {
-                                    Icon(Icons.Filled.EditCalendar, contentDescription = null)
-                                    Text("  Agregar recordatorio al calendario")
+                                    Icon(
+                                        Icons.Filled.EditCalendar,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Agregar recordatorio al calendario")
                                 }
                             }
                         }
                     }
                 }
 
+                // Los dos botones van uno bajo otro: así los textos nunca se cortan en pantallas angostas.
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = viewModel::abrirDialogoEstado,
                             enabled = s.estadosDestino.isNotEmpty(),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.fillMaxWidth().height(48.dp)
                         ) {
-                            Icon(Icons.Filled.SwapHoriz, contentDescription = null)
-                            Text("  Cambiar estado")
+                            Icon(
+                                Icons.Filled.SwapHoriz,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Cambiar estado")
                         }
                         OutlinedButton(
                             onClick = { onRegistrarGestion(detalle.id) },
                             enabled = s.puedeRegistrarGestion,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.fillMaxWidth().height(48.dp)
                         ) {
-                            Icon(Icons.Filled.AddComment, contentDescription = null)
-                            Text("  Registrar gestión")
+                            Icon(
+                                Icons.Filled.AddComment,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Registrar gestión")
                         }
                     }
                 }
@@ -232,8 +252,8 @@ fun DetalleOportunidadScreen(
                                 Calendario.intentEvento(
                                     titulo = detalle.eventoNombre,
                                     descripcion = "Oportunidad: ${detalle.nombre}\n" +
-                                        "Organización: ${detalle.organizacionNombre}" +
-                                        if (detalle.horario.isNotBlank()) "\nHorario: ${detalle.horario}" else "",
+                                            "Organización: ${detalle.organizacionNombre}" +
+                                            if (detalle.horario.isNotBlank()) "\nHorario: ${detalle.horario}" else "",
                                     ubicacion = listOf(detalle.direccion, detalle.comuna, detalle.region)
                                         .filter { it.isNotBlank() }.joinToString(", "),
                                     inicioLocal = detalle.fechaInicio,
@@ -241,10 +261,15 @@ fun DetalleOportunidadScreen(
                                 )
                             )
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().height(48.dp)
                     ) {
-                        Icon(Icons.Filled.EventAvailable, contentDescription = null)
-                        Text("  Agregar evento al calendario")
+                        Icon(
+                            Icons.Filled.EventAvailable,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("Agregar evento al calendario")
                     }
                 }
                 item { TarjetaOrganizacion(detalle) }
@@ -253,7 +278,10 @@ fun DetalleOportunidadScreen(
                     item {
                         FotoEvento(
                             ruta = ruta,
-                            modifier = Modifier.fillMaxWidth().height(180.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(180.dp)
+                                .clip(MaterialTheme.shapes.medium)
                         )
                     }
                 }
@@ -267,7 +295,8 @@ fun DetalleOportunidadScreen(
                 item {
                     Text(
                         "Historial de gestiones (${s.historial.size})",
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(top = 8.dp)
                     )
                 }
 
@@ -275,6 +304,7 @@ fun DetalleOportunidadScreen(
                     item {
                         Text(
                             "Aún no hay gestiones registradas.",
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -302,7 +332,7 @@ private fun Encabezado(d: OportunidadDetalle) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(d.nombre, style = MaterialTheme.typography.titleLarge)
             InsigniaEstado(estado)
@@ -318,7 +348,8 @@ private fun Encabezado(d: OportunidadDetalle) {
             d.fechaLimitePostulacion?.let {
                 Text(
                     "Fecha límite de postulación: ${formatearFecha(it)}",
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             if (d.descripcion.isNotBlank()) Text(d.descripcion, style = MaterialTheme.typography.bodyMedium)
@@ -352,12 +383,15 @@ private fun AvisoProximo(fecha: Long, accion: String) {
                 contentDescription = null
             )
             Spacer(Modifier.width(12.dp))
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     if (atrasado) "Seguimiento atrasado" else "Próximo seguimiento",
                     style = MaterialTheme.typography.titleSmall
                 )
-                Text("${formatearFecha(fecha)} · ${accion.ifBlank { "Sin detalle" }}")
+                Text(
+                    "${formatearFecha(fecha)} · ${accion.ifBlank { "Sin detalle" }}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
         }
     }
@@ -366,7 +400,12 @@ private fun AvisoProximo(fecha: Long, accion: String) {
 @Composable
 private fun FilaDato(icono: ImageVector, texto: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icono, contentDescription = null, modifier = Modifier.size(18.dp))
+        Icon(
+            icono,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(16.dp)
+        )
         Spacer(Modifier.width(8.dp))
         Text(texto, style = MaterialTheme.typography.bodyMedium)
     }
@@ -379,7 +418,7 @@ private fun TarjetaEvento(d: OportunidadDetalle) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text("Evento", style = MaterialTheme.typography.titleMedium)
             Text(d.eventoNombre, style = MaterialTheme.typography.titleSmall)
@@ -407,7 +446,7 @@ private fun TarjetaOrganizacion(d: OportunidadDetalle) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text("Organización y responsable", style = MaterialTheme.typography.titleMedium)
             FilaDato(Icons.Filled.Business, d.organizacionNombre)
@@ -476,7 +515,8 @@ private fun DialogoCambiarEstado(
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
                     "Estado actual: ${estadoActual.etiqueta}",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
                 destinos.forEach { destino ->
@@ -493,7 +533,7 @@ private fun DialogoCambiarEstado(
                     ) {
                         RadioButton(selected = elegido == destino, onClick = null)
                         Spacer(Modifier.width(8.dp))
-                        Text(destino.etiqueta)
+                        Text(destino.etiqueta, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 Spacer(Modifier.height(8.dp))

@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -46,6 +48,7 @@ import com.example.appproyecto.data.model.Prioridad
 import com.example.appproyecto.data.model.Usuario
 import com.example.appproyecto.data.model.aEnum
 import com.example.appproyecto.util.formatearFecha
+import com.example.appproyecto.ui.componentes.InsigniaEstado
 import com.example.appproyecto.ui.componentes.MensajeError
 
 
@@ -88,6 +91,7 @@ fun PanelSupervisorScreen(viewModel: PanelSupervisorViewModel = viewModel()) {
                 estado.oportunidades.isEmpty() -> {
                     Text(
                         text = "Aún no hay oportunidades registradas.",
+                        style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(16.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -95,7 +99,7 @@ fun PanelSupervisorScreen(viewModel: PanelSupervisorViewModel = viewModel()) {
 
                 else -> {
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         item {
@@ -138,15 +142,23 @@ private fun ResumenEquipo(ejecutivos: List<Usuario>, oportunidades: List<Oportun
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text("Carga por ejecutivo", style = MaterialTheme.typography.titleMedium)
             ejecutivos.forEach { ejecutivo ->
                 val cantidad = oportunidades.count { it.responsableId == ejecutivo.id }
-                Text(
-                    text = "${ejecutivo.nombre} · $cantidad oportunidades",
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                // Nombre a la izquierda y cantidad a la derecha, para leer la carga de un vistazo.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(ejecutivo.nombre, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = "$cantidad oportunidades",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -160,24 +172,32 @@ private fun TarjetaAsignacion(item: OportunidadItem, onReasignar: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(item.nombre, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = "${estadoOp.etiqueta} · Prioridad ${prioridad.etiqueta}",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
+            // La misma insignia de estado que se usa en el resto de la app.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                InsigniaEstado(estadoOp)
+                Text(
+                    text = "Prioridad ${prioridad.etiqueta}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Text(
                 text = "${item.eventoNombre} · ${formatearFecha(item.eventoFecha)}",
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
                 text = "Responsable: ${item.responsableNombre}",
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             OutlinedButton(onClick = onReasignar) {
-                Icon(Icons.Filled.SwapHoriz, contentDescription = null)
+                Icon(Icons.Filled.SwapHoriz, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Asignar / reasignar")
             }
@@ -200,7 +220,7 @@ private fun DialogoReasignar(
         text = {
             Column {
                 Text(item.nombre, style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.padding(4.dp))
+                Spacer(Modifier.height(8.dp))
                 ejecutivos.forEach { ejecutivo ->
                     val esActual = ejecutivo.id == item.responsableId
                     Row(
@@ -223,7 +243,8 @@ private fun DialogoReasignar(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             if (esActual) "${ejecutivo.nombre} (actual)"
-                            else "${ejecutivo.nombre} · ${ejecutivo.zona}"
+                            else "${ejecutivo.nombre} · ${ejecutivo.zona}",
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
                 }

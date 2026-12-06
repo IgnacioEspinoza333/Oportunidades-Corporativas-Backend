@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -32,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -40,7 +42,7 @@ import com.example.appproyecto.data.model.Contacto
 import com.example.appproyecto.data.model.Organizacion
 import com.example.appproyecto.data.model.TipoOrganizacion
 import com.example.appproyecto.data.model.aEnum
-import androidx.compose.material3.Button
+import com.example.appproyecto.ui.componentes.MensajeError
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 
@@ -90,22 +92,28 @@ fun OrganizacionDetalleScreen(
                 CircularProgressIndicator()
             }
 
-            org == null -> Column(
+            // Error de conexión: el mismo mensaje con "Reintentar" que usan las demás pantallas
+            org == null && estado.error != null -> MensajeError(
+                mensaje = estado.error ?: "",
+                onReintentar = viewModel::reintentar,
+                modifier = Modifier.padding(padding).fillMaxSize()
+            )
+
+            org == null -> Box(
                 modifier = Modifier.padding(padding).fillMaxSize().padding(32.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
+                contentAlignment = Alignment.Center
             ) {
-                Text(estado.error ?: "La organización no existe", style = MaterialTheme.typography.bodyLarge)
-                if (estado.error != null) {
-                    Button(onClick = viewModel::reintentar, modifier = Modifier.padding(top = 12.dp)) {
-                        Text("Reintentar")
-                    }
-                }
+                Text(
+                    "La organización no existe",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
             }
 
             else -> LazyColumn(
                 modifier = Modifier.padding(padding).fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item { DatosOrganizacion(org) }
@@ -137,9 +145,12 @@ fun OrganizacionDetalleScreen(
 @Composable
 private fun DatosOrganizacion(o: Organizacion) {
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(o.tipo.aEnum(TipoOrganizacion.OTRA).etiqueta, style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary)
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                o.tipo.aEnum(TipoOrganizacion.OTRA).etiqueta,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
             Text("Rubro: ${o.rubro}", style = MaterialTheme.typography.bodyMedium)
             Text("Ubicación: ${o.comuna}, ${o.region}", style = MaterialTheme.typography.bodyMedium)
             if (o.sitioWeb.isNotBlank()) Text("Sitio web: ${o.sitioWeb}", style = MaterialTheme.typography.bodyMedium)
@@ -147,8 +158,11 @@ private fun DatosOrganizacion(o: Organizacion) {
                 Text("Público asociado: ${o.publicoAsociado}", style = MaterialTheme.typography.bodyMedium)
             }
             if (o.observaciones.isNotBlank()) {
-                Text(o.observaciones, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    o.observaciones,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
@@ -157,7 +171,7 @@ private fun DatosOrganizacion(o: Organizacion) {
 @Composable
 private fun TarjetaContacto(c: Contacto, onClick: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(c.nombre, style = MaterialTheme.typography.titleMedium)
             Text(
                 "${c.cargo} · ${c.area.aEnum(AreaContacto.EVENTOS).etiqueta}",
@@ -178,7 +192,12 @@ private fun FilaIcono(icono: ImageVector, texto: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(icono, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(texto, style = MaterialTheme.typography.bodySmall)
+        Icon(
+            icono,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(16.dp)
+        )
+        Text(texto, style = MaterialTheme.typography.bodyMedium)
     }
 }

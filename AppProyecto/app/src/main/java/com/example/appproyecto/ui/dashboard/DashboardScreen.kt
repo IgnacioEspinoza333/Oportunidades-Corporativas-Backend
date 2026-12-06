@@ -5,11 +5,16 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -45,6 +50,7 @@ import com.example.appproyecto.util.DIAS_PROXIMOS
 import com.example.appproyecto.util.diasEntre
 import com.example.appproyecto.util.formatearFecha
 import com.example.appproyecto.util.rol
+import com.example.appproyecto.ui.componentes.InsigniaEstado
 import com.example.appproyecto.ui.componentes.MensajeError
 import com.example.appproyecto.util.textoDiasHasta
 
@@ -94,7 +100,7 @@ fun DashboardScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("Hola, ${usuario.nombre}", style = MaterialTheme.typography.headlineSmall)
                     Text(
                         if (esSupervisor) "Resumen de todo el equipo comercial"
@@ -105,14 +111,21 @@ fun DashboardScreen(
                 }
             }
 
+            // Cada fila de indicadores mide lo mismo de alto, aunque un título ocupe dos líneas.
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Indicador("Oportunidades activas", r.activas, Icons.Filled.Work, Modifier.weight(1f))
                     Indicador("Gestiones atrasadas", r.atrasados.size, Icons.Filled.Warning, Modifier.weight(1f), alerta = r.atrasados.isNotEmpty())
                 }
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Indicador("Seguimientos pendientes", r.pendientes.size, Icons.Filled.Schedule, Modifier.weight(1f))
                     Indicador("Eventos en $DIAS_PROXIMOS días", r.proximas.size, Icons.Filled.Event, Modifier.weight(1f))
                 }
@@ -189,11 +202,12 @@ fun DashboardScreen(
             } else {
                 items(s.feriados, key = { "fer-${it.fecha}" }) { f ->
                     Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(f.nombre, style = MaterialTheme.typography.titleSmall)
                             Text(
                                 "${formatearFecha(f.fecha)} · ${textoDiasHasta(diasEntre(System.currentTimeMillis(), f.fecha))}",
-                                style = MaterialTheme.typography.bodySmall
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -226,7 +240,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.masFilas(total: Int) 
 
 @Composable
 private fun Seccion(titulo: String) {
-    Text(titulo, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+    // Más espacio arriba que abajo: así cada título queda pegado a sus filas.
+    Text(titulo, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
 }
 
 @Composable
@@ -249,11 +264,18 @@ private fun Indicador(
         animationSpec = tween(durationMillis = 500),
         label = "Color del indicador"
     )
-    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = colorTarjeta)) {
+    Card(
+        modifier = modifier.fillMaxHeight(),
+        colors = CardDefaults.cardColors(containerColor = colorTarjeta)
+    ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(icono, contentDescription = null)
+            Icon(
+                icono,
+                contentDescription = null,
+                tint = if (alerta) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+            )
             Text(valor.toString(), style = MaterialTheme.typography.headlineMedium)
-            Text(titulo, style = MaterialTheme.typography.labelLarge)
+            Text(titulo, style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -261,10 +283,15 @@ private fun Indicador(
 @Composable
 private fun FilaOportunidad(op: OportunidadItem, detalle: String, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(op.nombre, style = MaterialTheme.typography.titleSmall)
-            Text(op.estado.aEnum(EstadoOportunidad.EVENTO_IDENTIFICADO).etiqueta, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Text(detalle, style = MaterialTheme.typography.bodySmall)
+            // La misma insignia de estado que se usa en la lista de oportunidades.
+            InsigniaEstado(op.estado.aEnum(EstadoOportunidad.EVENTO_IDENTIFICADO))
+            Text(
+                detalle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -283,7 +310,7 @@ private fun FilaSeguimiento(
         colors = if (atrasado) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
         else CardDefaults.cardColors()
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(p.oportunidadNombre, style = MaterialTheme.typography.titleSmall)
             Text(p.proximaAccion.ifBlank { "Sin detalle" }, style = MaterialTheme.typography.bodyMedium)
             Text(
@@ -302,10 +329,12 @@ private fun FilaCarga(c: CargaEjecutivo) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(c.nombre, style = MaterialTheme.typography.titleSmall)
+            // El nombre ocupa el espacio sobrante, así un nombre largo no aplasta el resumen.
+            Text(c.nombre, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
             Text(
                 "${c.activas} activas · ${c.atrasadas} atrasadas",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = if (c.atrasadas > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

@@ -40,6 +40,21 @@ val NeutroVar60 = Color(0xFF8E9099)
 val NeutroVar80 = Color(0xFFC4C6CF)
 val NeutroVar90 = Color(0xFFE0E2EC)
 
+// ---------- Superficies (fondos de tarjetas y barras, con un leve tono azulado) ----------
+// Tema claro: de más claro a más oscuro
+val SuperficieClara0 = Color(0xFFFFFFFF)
+val SuperficieClara1 = Color(0xFFF8F9FC)
+val SuperficieClara2 = Color(0xFFF3F5F9)
+val SuperficieClara3 = Color(0xFFF0F2F7)
+val SuperficieClara4 = Color(0xFFEDF0F6)
+
+// Tema oscuro: de más oscuro a más claro
+val SuperficieOscura0 = Color(0xFF111316)
+val SuperficieOscura1 = Color(0xFF1E2023)
+val SuperficieOscura2 = Color(0xFF222528)
+val SuperficieOscura3 = Color(0xFF2C2F33)
+val SuperficieOscura4 = Color(0xFF373A3E)
+
 // ---------- Error ----------
 val Rojo10 = Color(0xFF410002)
 val Rojo40 = Color(0xFFBA1A1A)

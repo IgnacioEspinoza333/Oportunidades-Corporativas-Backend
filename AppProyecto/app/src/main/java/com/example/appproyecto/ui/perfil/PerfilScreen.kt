@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,20 +51,25 @@ fun PerfilScreen(
                 imageVector = Icons.Filled.AccountCircle,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(96.dp)
+                modifier = Modifier.size(88.dp)
             )
 
             usuario?.let { u ->
                 Text(u.nombre, style = MaterialTheme.typography.headlineSmall)
-                Text(u.perfil.aEnum(Perfil.EJECUTIVO).etiqueta)
+                Text(
+                    u.perfil.aEnum(Perfil.EJECUTIVO).etiqueta,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(8.dp))
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("Correo: ${u.correo}")
-                        Text("Área: ${u.area}")
-                        Text("Zona: ${u.zona}")
+                        DatoPerfil("Correo", u.correo)
+                        DatoPerfil("Área", u.area)
+                        DatoPerfil("Zona", u.zona)
                     }
                 }
             }
@@ -75,12 +81,27 @@ fun PerfilScreen(
                     viewModel.cerrarSesion()
                     onCerrarSesion()
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
             ) {
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text("Cerrar sesión")
             }
         }
+    }
+}
+
+/** Un dato del perfil: la etiqueta pequeña arriba y el valor debajo. */
+@Composable
+private fun DatoPerfil(etiqueta: String, valor: String) {
+    Column {
+        Text(
+            etiqueta,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(valor, style = MaterialTheme.typography.bodyMedium)
     }
 }

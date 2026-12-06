@@ -3,6 +3,7 @@ package com.example.appproyecto.ui.componentes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.Button
@@ -27,21 +28,23 @@ fun MensajeError(
 ) {
     Column(
         modifier = modifier.padding(32.dp),
-        verticalArrangement = Arrangement.Center,
+        // Todo queda centrado y con la misma separación entre elementos.
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
             Icons.Filled.CloudOff,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.outline
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.size(48.dp)
         )
         Text(
             text = mensaje,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp)
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
         )
-        Button(onClick = onReintentar, modifier = Modifier.padding(top = 16.dp)) {
+        Button(onClick = onReintentar, modifier = Modifier.padding(top = 4.dp)) {
             Text("Reintentar")
         }
     }

@@ -8,13 +8,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -92,7 +93,8 @@ fun SeccionEvidencias(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             "Evidencias fotográficas (${s.evidencias.size})",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 8.dp)
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -108,19 +110,21 @@ fun SeccionEvidencias(
                         onMensaje("No hay una app de cámara disponible")
                     }
                 },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).height(48.dp)
             ) {
-                Icon(Icons.Filled.CameraAlt, contentDescription = null)
-                Text("  Cámara")
+                Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Cámara")
             }
             OutlinedButton(
                 onClick = {
                     galeria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).height(48.dp)
             ) {
-                Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
-                Text("  Galería")
+                Icon(Icons.Filled.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Galería")
             }
         }
 
@@ -144,7 +148,10 @@ fun SeccionEvidencias(
                                 .fillMaxWidth()
                                 .height(110.dp)
                         )
-                        Column(modifier = Modifier.padding(8.dp)) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
                             Text(
                                 formatearFechaHora(evidencia.fecha),
                                 style = MaterialTheme.typography.labelMedium
@@ -174,7 +181,7 @@ fun SeccionEvidencias(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(200.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(MaterialTheme.shapes.medium)
                     )
                     CampoTexto(
                         valor = s.descripcion,
@@ -188,7 +195,7 @@ fun SeccionEvidencias(
             },
             confirmButton = {
                 Button(onClick = viewModel::guardar, enabled = !s.guardando) {
-                    if (s.guardando) CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.height(20.dp))
+                    if (s.guardando) CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
                     else Text("Guardar")
                 }
             },
@@ -210,9 +217,11 @@ fun SeccionEvidencias(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(280.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(MaterialTheme.shapes.medium)
                     )
-                    if (evidencia.descripcion.isNotBlank()) Text(evidencia.descripcion)
+                    if (evidencia.descripcion.isNotBlank()) {
+                        Text(evidencia.descripcion, style = MaterialTheme.typography.bodyMedium)
+                    }
                     Text(
                         "Registrada por ${evidencia.usuarioNombre}",
                         style = MaterialTheme.typography.bodySmall,
