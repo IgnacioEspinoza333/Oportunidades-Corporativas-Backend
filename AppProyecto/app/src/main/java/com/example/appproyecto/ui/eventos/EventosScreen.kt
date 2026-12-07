@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.appproyecto.data.model.TipoOportunidad
 import com.example.appproyecto.data.model.aEnum
+import com.example.appproyecto.ui.componentes.MensajeError
 import com.example.appproyecto.util.formatearFecha
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,19 +47,16 @@ fun EventosScreen(viewModel: EventosViewModel = viewModel(factory = EventosViewM
                 horizontalAlignment = Alignment.CenterHorizontally
             ) { CircularProgressIndicator() }
 
-            estado.error != null -> Column(
-                modifier = Modifier.fillMaxSize().padding(32.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(estado.error ?: "", style = MaterialTheme.typography.bodyLarge)
-                Button(onClick = viewModel::reintentar, modifier = Modifier.padding(top = 12.dp)) {
-                    Text("Reintentar")
-                }
-            }
+            // Error de conexión: el mismo mensaje con "Reintentar" que usan las demás pantallas
+            estado.error != null -> MensajeError(
+                mensaje = estado.error ?: "",
+                onReintentar = viewModel::reintentar,
+                modifier = Modifier.fillMaxSize()
+            )
 
             else -> LazyColumn(
-                contentPadding = PaddingValues(16.dp),
+                // Espacio abajo para que el botón flotante (+) no tape el último evento.
+                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(estado.eventos, key = { it.id }) { evento ->
@@ -75,11 +72,18 @@ fun EventosScreen(viewModel: EventosViewModel = viewModel(factory = EventosViewM
                             }
                             Column(
                                 modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(evento.nombre, style = MaterialTheme.typography.titleMedium)
-                                Text("${evento.tipo.aEnum(TipoOportunidad.OTRA).etiqueta} · ${formatearFecha(evento.fechaInicio)}")
-                                Text("${evento.comuna} · ${evento.publicoEsperado} personas esperadas")
+                                Text(
+                                    "${evento.tipo.aEnum(TipoOportunidad.OTRA).etiqueta} · ${formatearFecha(evento.fechaInicio)}",
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Text(
+                                    "${evento.comuna} · ${evento.publicoEsperado} personas esperadas",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }

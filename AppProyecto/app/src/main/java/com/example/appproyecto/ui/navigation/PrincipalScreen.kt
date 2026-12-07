@@ -32,6 +32,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.appproyecto.data.model.Perfil
+import com.example.appproyecto.ui.componentes.MensajeError
 import com.example.appproyecto.ui.dashboard.DashboardScreen
 import com.example.appproyecto.ui.directorio.DirectorioScreen
 import com.example.appproyecto.ui.eventos.EventosScreen
@@ -39,12 +40,6 @@ import com.example.appproyecto.ui.oportunidades.OportunidadesScreen
 import com.example.appproyecto.ui.perfil.PerfilScreen
 import com.example.appproyecto.ui.supervisor.PanelSupervisorScreen
 import com.example.appproyecto.util.rol
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Button
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 
 enum class Pestana(val ruta: String, val titulo: String, val icono: ImageVector) {
     INICIO("inicio", "Inicio", Icons.Filled.Home),
@@ -89,14 +84,11 @@ fun PrincipalScreen(
                 CircularProgressIndicator()
             } else if (mensajeError != null) {
                 // No se pudo cargar el usuario (por ejemplo, sin conexión): se ofrece reintentar
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(24.dp)
-                ) {
-                    Text(text = mensajeError, textAlign = TextAlign.Center)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = viewModel::reintentar) { Text("Reintentar") }
-                }
+                MensajeError(
+                    mensaje = mensajeError,
+                    onReintentar = viewModel::reintentar,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     } else {

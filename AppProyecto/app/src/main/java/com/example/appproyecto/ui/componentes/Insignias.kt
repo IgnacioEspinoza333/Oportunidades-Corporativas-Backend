@@ -1,7 +1,6 @@
 package com.example.appproyecto.ui.componentes
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,7 +17,8 @@ fun InsigniaEstado(estado: EstadoOportunidad, modifier: Modifier = Modifier) {
     Surface(
         color = color.fondo,
         contentColor = color.contenido,
-        shape = RoundedCornerShape(8.dp),
+        // La esquina sale del tema (Shape.kt), así todas las insignias son iguales.
+        shape = MaterialTheme.shapes.small,
         modifier = modifier
     ) {
         Text(

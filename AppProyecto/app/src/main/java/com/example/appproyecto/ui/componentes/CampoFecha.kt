@@ -2,8 +2,12 @@ package com.example.appproyecto.ui.componentes
 
 import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.Icon
@@ -45,10 +49,19 @@ fun CampoFecha(
                     base.get(Calendar.YEAR), base.get(Calendar.MONTH), base.get(Calendar.DAY_OF_MONTH)
                 ).show()
             },
-            modifier = Modifier.fillMaxWidth()
+            // Misma altura (56dp) y esquina que los campos de texto del formulario.
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
         ) {
-            Icon(Icons.Filled.CalendarMonth, contentDescription = null)
-            Text("  " + (fecha?.let { "$etiqueta: ${formatearFecha(it)}" } ?: etiqueta))
+            Icon(
+                Icons.Filled.CalendarMonth,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(fecha?.let { "$etiqueta: ${formatearFecha(it)}" } ?: etiqueta)
         }
         if (error != null) {
             Text(

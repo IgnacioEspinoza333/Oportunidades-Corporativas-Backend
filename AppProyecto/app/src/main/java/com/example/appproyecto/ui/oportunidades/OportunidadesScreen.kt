@@ -83,12 +83,12 @@ fun OportunidadesScreen(
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         )
 
         // Filtro por prioridad
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(Prioridad.entries) { prioridad ->
@@ -102,7 +102,7 @@ fun OportunidadesScreen(
 
         // Filtro por estado
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(EstadoOportunidad.entries) { e ->
@@ -116,8 +116,9 @@ fun OportunidadesScreen(
 
         Text(
             text = "${estado.oportunidades.size} oportunidades",
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
 
         when {
@@ -141,13 +142,15 @@ fun OportunidadesScreen(
                 AnimatedVisibility(visible = estado.oportunidades.isEmpty()) {
                     Text(
                         text = "No hay oportunidades que coincidan con los filtros.",
+                        style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(16.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
+                    // Espacio abajo para que el botón flotante (+) no tape la última tarjeta.
+                    contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(estado.oportunidades, key = { it.id }) { item ->
@@ -174,10 +177,10 @@ private fun TarjetaOportunidad(
     val estadoOp = item.estado.aEnum(EstadoOportunidad.EVENTO_IDENTIFICADO)
 
     // Colores semánticos del tema: alta = peligro, media = advertencia, baja = neutro.
-    val colorObjetivo = MaterialTheme.coloresApp.paraPrioridad(prioridad).fondo
+    val colorPrioridad = MaterialTheme.coloresApp.paraPrioridad(prioridad)
     // Animación: si cambia la prioridad, el color de la tarjeta cambia de forma gradual.
     val colorTarjeta by animateColorAsState(
-        targetValue = colorObjetivo,
+        targetValue = colorPrioridad.fondo,
         animationSpec = tween(durationMillis = 500),
         label = "Color de prioridad"
     )
@@ -187,23 +190,33 @@ private fun TarjetaOportunidad(
         modifier = modifier
             .fillMaxWidth()
             .animateContentSize(),
-        colors = CardDefaults.cardColors(containerColor = colorTarjeta)
+        // El texto usa el color legible que va con cada fondo de prioridad.
+        colors = CardDefaults.cardColors(
+            containerColor = colorTarjeta,
+            contentColor = colorPrioridad.contenido
+        )
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(item.nombre, style = MaterialTheme.typography.titleMedium)
             InsigniaEstado(estadoOp)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Event, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Event, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("${item.eventoNombre} · ${formatearFecha(item.eventoFecha)}")
+                Text(
+                    "${item.eventoNombre} · ${formatearFecha(item.eventoFecha)}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("${item.comuna} · ${item.organizacionNombre}")
+                Text(
+                    "${item.comuna} · ${item.organizacionNombre}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
             Text(
                 text = "Responsable: ${item.responsableNombre} · Prioridad ${prioridad.etiqueta}",

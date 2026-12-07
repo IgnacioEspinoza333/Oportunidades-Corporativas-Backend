@@ -5,10 +5,13 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -51,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -98,7 +102,9 @@ fun OportunidadFormScreen(
             ) {
                 Text(
                     text = s.errorGeneral ?: "No tienes acceso a esta oportunidad",
-                    color = MaterialTheme.colorScheme.error
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center
                 )
             }
 
@@ -129,13 +135,23 @@ fun OportunidadFormScreen(
                 s.eventoSeleccionado?.let { ev ->
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text("Datos del evento", style = MaterialTheme.typography.labelLarge)
-                            Text("${formatearFecha(ev.fechaInicio)} · ${ev.tipo.aEnum(TipoOportunidad.OTRA).etiqueta}")
-                            Text(listOf(ev.direccion, ev.comuna).filter { it.isNotBlank() }.joinToString(", "))
-                            Text("${ev.publicoEsperado} personas esperadas")
+                            Text("Datos del evento", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "${formatearFecha(ev.fechaInicio)} · ${ev.tipo.aEnum(TipoOportunidad.OTRA).etiqueta}",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                listOf(ev.direccion, ev.comuna).filter { it.isNotBlank() }.joinToString(", "),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                "${ev.publicoEsperado} personas esperadas",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -211,13 +227,16 @@ fun OportunidadFormScreen(
                 Button(
                     onClick = viewModel::guardar,
                     enabled = !s.guardando,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
                 ) {
                     if (s.guardando) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     } else {
                         Icon(Icons.Filled.Save, contentDescription = null)
-                        Text("  Guardar")
+                        Spacer(Modifier.width(8.dp))
+                        Text("Guardar")
                     }
                 }
             }
@@ -297,4 +316,3 @@ fun <T> CampoDesplegable(
         }
     }
 }
-
