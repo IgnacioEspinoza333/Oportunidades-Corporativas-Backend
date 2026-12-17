@@ -5,6 +5,8 @@
 
     <!-- Permite que la app se conecte a internet y a nuestro backend -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Permite conectarse al backend que corre en el computador (red local / 10.0.2.2) -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <application
             android:allowBackup="true"
