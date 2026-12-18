@@ -84,8 +84,3 @@ Se ejecutan sin emulador ni backend (usan MockK).
 La cobertura se mide sobre `util`, `data.repository` y los ViewModels.
 
 La prueba del backend (`./gradlew test` dentro de `backend-oportunidades`) necesita MySQL iniciado, porque usa la misma base.
-
-## Pruebas del backend con Postman
-
-En la carpeta `postman/` hay una colección con pruebas organizadas por usuario (ejecutivo y supervisor).
-Se usó para comprobar los endpoints, los permisos y las validaciones antes de conectar la app.
