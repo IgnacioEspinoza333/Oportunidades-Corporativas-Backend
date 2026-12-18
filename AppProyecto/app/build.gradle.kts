@@ -39,6 +39,24 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+    signingConfigs {
+        create("release") {
+            storeFile = file("keystore/oportunidades.jks")
+            storePassword = "TU_CONTRASEÑA_DEL_KEYSTORE"
+            keyAlias = "TU_ALIAS"
+            keyPassword = "TU_CONTRASEÑA_DE_LA_CLAVE"
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+    }
 }
 
 dependencies {
